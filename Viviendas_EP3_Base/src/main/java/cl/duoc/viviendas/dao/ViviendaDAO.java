@@ -13,7 +13,7 @@ import java.util.List;
  */
 public interface ViviendaDAO {
 
-    /**
+    /**S
      * @return todas las viviendas almacenadas, cada uno como objeto de su tipo
      *         (Departamento o Casa), con todos sus datos y su identificador.
      */

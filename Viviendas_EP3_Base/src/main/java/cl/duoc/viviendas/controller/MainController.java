@@ -17,13 +17,9 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import cl.duoc.viviendas.dao.ViviendaMySQLDAO;
 import java.util.Locale;
 
-/**
- * Controlador de la ventana principal: formulario, tabla y área de mensajes.
- * Accede a los datos únicamente a través de la interfaz ViviendaDAO.
- */
+
 public class MainController {
 
     // =====================================================================

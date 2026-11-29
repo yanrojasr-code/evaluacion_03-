@@ -12,6 +12,32 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ViviendaMySQLDAO implements ViviendaDAO {
+    private void validarCodigoDisponible(String codigo, int idExcluir)
+            throws PersistenciaException {
+
+        String sql = "SELECT COUNT(*) FROM vivienda WHERE codigo = ? AND id <> ?";
+
+        try (Connection conexion = ConexionBD.getConnection();
+             PreparedStatement ps = conexion.prepareStatement(sql)) {
+
+            ps.setString(1, codigo);
+            ps.setInt(2, idExcluir);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next() && rs.getInt(1) > 0) {
+                    throw new PersistenciaException(
+                            "Ya existe una vivienda con ese código."
+                    );
+                }
+            }
+
+        } catch (SQLException e) {
+            throw new PersistenciaException(
+                    "Error al validar el código de la vivienda.", e
+            );
+        }
+    }
+
     @Override
     public List<Vivienda> obtenerTodos() throws PersistenciaException {
 
@@ -80,15 +106,16 @@ public class ViviendaMySQLDAO implements ViviendaDAO {
             );
         }
     }
+
     @Override
     public void insertar(Vivienda vivienda) throws PersistenciaException {
-
+        validarCodigoDisponible(vivienda.getCodigo(), 0);
         String sql = """
-            INSERT INTO vivienda
-            (id_tipo, codigo, superficie, habitaciones, piso,
-             gasto_comun_al_dia, estacionamiento, patio)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """;
+        INSERT INTO vivienda
+        (id_tipo, codigo, superficie, habitaciones, piso,
+         gasto_comun_al_dia, estacionamiento, patio)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """;
 
         try (Connection conexion = ConexionBD.getConnection();
              PreparedStatement ps = conexion.prepareStatement(
@@ -125,16 +152,22 @@ public class ViviendaMySQLDAO implements ViviendaDAO {
 
         } catch (SQLException e) {
             throw new PersistenciaException(
-                    "Error al insertar la vivienda.", e
+                    "Error al insertar    vivienda.", e
             );
         }
     }
     @Override
     public void actualizar(Vivienda vivienda) throws PersistenciaException {
+
+        validarCodigoDisponible(vivienda.getCodigo(), vivienda
+                .getId());
         String sql = """
             UPDATE vivienda
-            SET codigo = ?, superficie = ?, habitaciones = ?,
-                piso = ?, gasto_comun_al_dia = ?,
+                            SET codigo = ?, superficie = ?,
+                habitaciones = ?,
+                piso = ?
+                ,
+                gasto_comun_al_dia = ?,
                 estacionamiento = ?, patio = ?
             WHERE id = ?
             """;
@@ -168,7 +201,6 @@ public class ViviendaMySQLDAO implements ViviendaDAO {
     @Override
     public void eliminar(int id) throws PersistenciaException {
         String sql = "DELETE FROM vivienda WHERE id = ?";
-
         try (Connection conexion = ConexionBD.getConnection();
              PreparedStatement ps = conexion.prepareStatement(sql)) {
 
@@ -176,7 +208,9 @@ public class ViviendaMySQLDAO implements ViviendaDAO {
             ps.executeUpdate();
 
         } catch (SQLException e) {
-            throw new PersistenciaException("Error al eliminar la vivienda.", e);
+            throw new PersistenciaException(
+                    "Error al eliminar la vivienda.", e
+            );
         }
     }
 }
